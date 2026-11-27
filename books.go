@@ -222,8 +222,6 @@ var errCancelled = errors.New("cancelled")
 
 var line *liner.State
 
-// prompt is a variable, not a plain function, so tests can replace it
-// with a fake that returns scripted answers instead of reading the keyboard.
 var prompt = func(label, suggestion string) (string, error) {
 	if line == nil {
 		line = liner.NewLiner()

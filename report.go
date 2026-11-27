@@ -102,10 +102,14 @@ func (b *Books) printLatest(n int) {
 
 func (b *Books) printPerYear() {
 	counts := make(map[int]int)
+	pagesPerYear := make(map[int]int)
 	unknown := 0
 	for _, bk := range b.Books {
 		if y, ok := yearOf(bk.Date); ok {
 			counts[y]++
+			if p := atoi(bk.Pages); p > 0 {
+				pagesPerYear[y] += p
+			}
 		} else {
 			unknown++
 		}
@@ -122,8 +126,10 @@ func (b *Books) printPerYear() {
 
 	// Scale bars so a big year can't overflow the line
 	maxCount := 0
-	for _, c := range counts {
+	pagesW := 0
+	for y, c := range counts {
 		maxCount = max(maxCount, c)
+		pagesW = max(pagesW, len(strconv.Itoa(pagesPerYear[y])))
 	}
 	const maxBar = 20
 
@@ -138,7 +144,10 @@ func (b *Books) printPerYear() {
 		if y == thisYear {
 			color = Yellow
 		}
-		fmt.Printf("\t%d  %3d  %s%s%s\n", y, c, color, strings.Repeat("█", barLen), Reset)
+		fmt.Printf("\t%d  %3d  %s%*dp%s  %s%s%s\n",
+			y, c,
+			Gray, pagesW, pagesPerYear[y], Reset,
+			color, strings.Repeat("█", barLen), Reset)
 	}
 
 	if unknown > 0 {
