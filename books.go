@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 	"unicode"
-	"unicode/utf8"
 
 	"github.com/peterh/liner"
 )
@@ -107,50 +106,6 @@ func (b *Books) Delete() error {
 
 	b.Books = slices.Delete(b.Books, index, index+1)
 	return b.Save()
-}
-
-func (b *Books) Search(query string) error {
-	query = strings.ToLower(strings.TrimSpace(query))
-	if query == "" {
-		return fmt.Errorf("usage: search <name>")
-	}
-
-	var matches []Book
-	for _, bk := range b.Books {
-		if strings.Contains(strings.ToLower(bk.Name), query) {
-			matches = append(matches, bk)
-		}
-	}
-
-	fmt.Println(Cyan + Bold + "------------------------" + Reset)
-	fmt.Println(Cyan + Bold + "SEARCH" + Reset)
-	fmt.Println(Cyan + Bold + "------------------------" + Reset)
-
-	if len(matches) == 0 {
-		fmt.Printf("\n%sNo books found for %q%s\n", Gray, query, Reset)
-		return nil
-	}
-
-	const maxTitle, maxAuthor = 32, 22
-
-	idW, titleW, authorW := 0, 0, 0
-	for _, bk := range matches {
-		idW = max(idW, len(strconv.Itoa(bk.Id)))
-		titleW = max(titleW, utf8.RuneCountInString(truncate(bk.Name, maxTitle)))
-		authorW = max(authorW, utf8.RuneCountInString(truncate(bk.Author, maxAuthor)))
-	}
-
-	fmt.Println()
-	for _, bk := range matches {
-		fmt.Printf("\t%s#%-*d%s  %s%s%s  %s%s%s  %s%s%s\n",
-			Gray, idW, bk.Id, Reset,
-			Yellow, padRight(truncate(bk.Name, maxTitle), titleW), Reset,
-			Gray, padRight(truncate(bk.Author, maxAuthor), authorW), Reset,
-			Gray, bk.Date, Reset)
-	}
-
-	fmt.Printf("\n%s%d found%s\n", Bold, len(matches), Reset)
-	return nil
 }
 
 /* Helpers */
